@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-02",
+  "day": "Wednesday",
+  "type": "Push A",
+  "exercises": [
+    {
+      "name": "Incline bench press",
+      "completed": true,
+      "weight_lbs": 22,
+      "sets": 4,
+      "reps": 10
+    }
+  ]
+}
