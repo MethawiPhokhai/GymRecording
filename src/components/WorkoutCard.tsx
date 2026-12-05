@@ -1,5 +1,5 @@
-import { formatSetsReps, typeColor } from '../lib/domain';
-import type { WorkoutSession } from '../types';
+import { formatSetsReps, formatWeightInUnit, typeColor } from '../lib/domain';
+import type { WeightUnit, WorkoutSession } from '../types';
 
 function Badge({ label }: { label: string }) {
   const color = typeColor(label);
@@ -17,7 +17,7 @@ function Badge({ label }: { label: string }) {
   );
 }
 
-export function WorkoutCard({ entry }: { entry: WorkoutSession }) {
+export function WorkoutCard({ entry, unit }: { entry: WorkoutSession; unit: WeightUnit }) {
   if (entry.type === 'Running' || entry.type === 'Cycling') {
     const parts: string[] = [];
     if (entry.duration_minutes) {
@@ -98,7 +98,7 @@ export function WorkoutCard({ entry }: { entry: WorkoutSession }) {
                   {e.name}
                   {e.group ? <span className="grp">({e.group})</span> : null}
                 </td>
-                <td>{e.weight_lbs ? `${e.weight_lbs} lbs` : '-'}</td>
+                <td>{formatWeightInUnit(e.weight_lbs, unit, '-')}</td>
                 <td>
                   {e.reps_by_set && e.reps_by_set.length > 0 ? (
                     <>

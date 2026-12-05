@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CardioView } from './components/CardioView';
 import { PlanView } from './components/PlanView';
 import { SettingsModal } from './components/SettingsModal';
+import { UnitSwitch } from './components/UnitSwitch';
 import { WeightView } from './components/WeightView';
 import { AppsScriptAdapter } from './lib/appsScriptAdapter';
 import {
@@ -24,9 +25,18 @@ import type {
   GymDataBundle,
   SyncStatus,
   ViewKey,
+  WeightUnit,
   WorkoutSession,
   WorkoutTemplate,
 } from './types';
+
+function readInitialUnit(): WeightUnit {
+  try {
+    return localStorage.getItem('wunit') === 'kg' ? 'kg' : 'lbs';
+  } catch {
+    return 'lbs';
+  }
+}
 
 function readInitialView(): ViewKey {
   const hash = window.location.hash.replace(/^#/, '');
@@ -43,7 +53,17 @@ const VIEW_TITLES: Record<ViewKey, string> = {
 
 export function App() {
   const [view, setView] = useState<ViewKey>(readInitialView);
+  const [unit, setUnit] = useState<WeightUnit>(readInitialUnit);
   const [config, setConfig] = useState<AppsScriptConfig>(loadConfig);
+
+  const handleUnitChange = useCallback((next: WeightUnit) => {
+    setUnit(next);
+    try {
+      localStorage.setItem('wunit', next);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   // Instant Load from localStorage cache
   const initialCache = useMemo(() => loadCache(), []);
@@ -269,6 +289,7 @@ export function App() {
           </div>
 
           <div className="actions">
+            {view !== 'plan' && <UnitSwitch unit={unit} onChange={handleUnitChange} />}
             <nav className="top-nav" aria-label="Primary navigation">
               <button
                 type="button"
@@ -338,16 +359,21 @@ export function App() {
             rawWorkouts={workouts}
             templates={effectiveTemplates}
             summary={summary}
+            unit={unit}
           />
         )}
 
         {view === 'cardio' && (
-          <CardioView resolvedWorkouts={resolvedWorkouts} summary={summary} />
+          <CardioView resolvedWorkouts={resolvedWorkouts} summary={summary} unit={unit} />
         )}
 
         {view === 'plan' && (
           <PlanView
             templates={effectiveTemplates}
+            unit={unit}
+            onUnitChange={handleUnitChange}
+            latestDate={latestDate}
+            totalWorkouts={workouts.length}
             onSaveWorkouts={handleSaveWorkouts}
             onUpdateTemplate={handleUpdateTemplate}
           />
