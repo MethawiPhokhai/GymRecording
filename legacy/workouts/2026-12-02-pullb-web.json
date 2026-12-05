@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-02",
+  "day": "Wednesday",
+  "type": "Pull B",
+  "exercises": [
+    {
+      "name": "Deadlift",
+      "completed": true,
+      "weight_lbs": 77,
+      "sets": 3,
+      "reps": 10
+    },
+    {
+      "name": "Lat pulldown",
+      "completed": true,
+      "weight_lbs": 50,
+      "sets": 3,
+      "reps": 8
+    },
+    {
+      "name": "Back cable rowing",
+      "completed": true,
+      "weight_lbs": 50,
+      "sets": 3,
+      "reps": 8
+    },
+    {
+      "name": "Face pull",
+      "completed": true,
+      "weight_lbs": 50,
+      "sets": 3,
+      "reps": 15
+    }
+  ]
+}
