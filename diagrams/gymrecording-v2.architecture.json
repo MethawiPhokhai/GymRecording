@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "GymRecording v2 Architecture",
+    "output": "diagrams/gymrecording-v2.architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/MethawiPhokhai/GymRecording.git",
+      "revision": "e28c01decf702e41869c47e6f987c59599e6e63a",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "Mobile / Desktop",
+      "pos": [40, 260],
+      "size": [140, 62]
+    },
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "React SPA",
+      "sublabel": "Vite + TS (GitHub Pages)",
+      "pos": [290, 260],
+      "size": [170, 64],
+      "tag": "Weight / Cardio / Plan",
+      "sources": [
+        { "path": "src/App.tsx", "line": 36, "end_line": 220 },
+        { "path": "src/components/PlanView.tsx", "line": 94, "end_line": 270 }
+      ]
+    },
+    {
+      "id": "domain",
+      "type": "frontend",
+      "label": "Domain Engine",
+      "sublabel": "Defaults & Progress",
+      "pos": [290, 90],
+      "size": [170, 62],
+      "sources": [
+        { "path": "src/lib/domain.ts", "line": 135, "end_line": 474 }
+      ]
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "Local Cache",
+      "sublabel": "localStorage + Export",
+      "pos": [290, 430],
+      "size": [170, 64],
+      "tag": "Instant Load",
+      "sources": [
+        { "path": "src/lib/storage.ts", "line": 1, "end_line": 93 }
+      ]
+    },
+    {
+      "id": "adapter",
+      "type": "security",
+      "label": "Sync Adapter",
+      "sublabel": "POST text/plain",
+      "pos": [590, 260],
+      "size": [160, 64],
+      "tag": "No CORS Preflight",
+      "sources": [
+        { "path": "src/lib/appsScriptAdapter.ts", "line": 17, "end_line": 78 }
+      ]
+    },
+    {
+      "id": "gas",
+      "type": "backend",
+      "label": "Apps Script API",
+      "sublabel": "doPost + LockService",
+      "pos": [880, 260],
+      "size": [170, 64],
+      "tag": "API_KEY Auth",
+      "sources": [
+        { "path": "gas/Code.gs", "line": 30, "end_line": 115 }
+      ]
+    },
+    {
+      "id": "drive",
+      "type": "database",
+      "label": "Google Drive",
+      "sublabel": "GymRecording/*.json",
+      "pos": [1170, 260],
+      "size": [175, 64],
+      "tag": "templates + workouts",
+      "sources": [
+        { "path": "gas/Code.gs", "line": 117, "end_line": 144 }
+      ]
+    },
+    {
+      "id": "gha",
+      "type": "cloud",
+      "label": "GitHub Actions",
+      "sublabel": "deploy-pages.yml",
+      "pos": [590, 90],
+      "size": [160, 62],
+      "tag": "Code Push Only",
+      "sources": [
+        { "path": ".github/workflows/deploy-pages.yml", "line": 1, "end_line": 44 }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Browser Runtime (Static SPA)",
+      "wraps": ["spa", "domain", "cache", "adapter"]
+    },
+    {
+      "kind": "region",
+      "label": "Google Workspace (Personal Account)",
+      "wraps": ["gas", "drive"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-spa",
+      "from": "user",
+      "to": "spa",
+      "label": "Log & View",
+      "variant": "emphasis"
+    },
+    {
+      "id": "spa-domain",
+      "from": "spa",
+      "to": "domain",
+      "label": "Compute",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "spa-cache",
+      "from": "spa",
+      "to": "cache",
+      "label": "Read / Write",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "spa-adapter",
+      "from": "spa",
+      "to": "adapter",
+      "label": "Background Sync"
+    },
+    {
+      "id": "adapter-gas",
+      "from": "adapter",
+      "to": "gas",
+      "label": "HTTPS POST + Key",
+      "variant": "security"
+    },
+    {
+      "id": "gas-drive",
+      "from": "gas",
+      "to": "drive",
+      "label": "DriveApp I/O"
+    },
+    {
+      "id": "gha-spa",
+      "from": "gha",
+      "to": "spa",
+      "label": "Deploy gh-pages",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "right"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Instant Load & Offline Cache",
+      "items": [
+        "Renders immediately from localStorage on open",
+        "Optimistic writes update UI before Drive sync completes",
+        "Pending dirty flags push first so offline logs are never overwritten"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Google Drive Storage",
+      "items": [
+        "Two consolidated files: templates.json and workouts.json",
+        "LockService prevents concurrent write corruption",
+        "Supports Strength, Class, Running, Cycling, and Template edits"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Security & Deployment",
+      "items": [
+        "POST text/plain avoids Apps Script CORS preflight while keeping API_KEY in body",
+        "GitHub Actions deploys dist/ to gh-pages on code changes only"
+      ]
+    }
+  ]
+}
