@@ -1,44 +1,20 @@
 # AGENTS.md
 
-Static personal workout log. Pure Python 3 stdlib — no package manager, no tests, no lint, no typecheck.
+Personal workout log v2 — Vite + React + TypeScript static SPA hosted on GitHub Pages, backed by Google Drive via a Google Apps Script Web App (`gas/Code.gs`).
 
-## Build
+## Commands
 
-`build.py` (run from repo root) regenerates `index.html` from `templates/*.json` + `workouts/*.json`. Hardcoded relative paths — must run with cwd = repo root.
+Run from repo root:
 
 ```sh
-python3 build.py
+npm test       # Vitest unit tests (src/lib/domain.test.ts)
+npm run dev    # Local Vite dev server
+npm run build  # TypeScript check + Vite static build into dist/
 ```
 
-`index.html` is a **build artifact**. Do not hand-edit or commit it yourself — CI rewrites it (see below).
+## Architecture
 
-## CI
-
-`.github/workflows/update-log.yml` triggers on pushes that change `workouts/**.json`. It runs `build.py`, commits the regenerated `index.html`, and pushes back as `github-actions[bot]`.
-
-Gotchas:
-- Editing only a template (`templates/*.json`) or `build.py` does **not** trigger the workflow. Run `build.py` locally and commit `index.html` yourself in that case, or also touch a workout file.
-- The workflow does `git pull --rebase` before pushing — avoid pushing `index.html` changes in the same window to prevent races.
-
-## Data model
-
-`templates/*.json` are keyed by the JSON `type` field, not the filename. Known types: `Upper`, `Lower`, `Full body`, `Core`, `Mobility`, `Class`, `Running`. Display order is fixed by `TEMPLATE_ORDER` in `build.py:266`.
-
-`workouts/*.json` filenames follow `YYYY-MM-DD[-suffix].json`. The suffix (e.g. `-upper-web`, `-class-breathwork`) is a human label only — the JSON `type` field is what `build.py` reads. `-web` indicates "logged via the web form", not a distinct type.
-
-Per type:
-- **Strength types** (Upper/Lower/Full body/Core/Mobility): `exercises[]` with `weight_kg` xor `weight_lbs`, `sets`, `reps`, `completed`. `resolve_session` (build.py:74) keeps only `completed: true` exercises and merges missing fields from the matching template.
-- **Class** (`type: "Class"`): `name` (matches a class in `templates/class.json`) + optional `duration_minutes`. No exercises.
-- **Running** (`type: "Running"`): `duration_minutes`, `distance_km`, `pace`, `avg_heart_rate_bpm`, `calories`, `note`. Passed through as-is.
-
-Weights use **mixed units by intent** — kg and lbs both appear across exercises; do not normalize.
-
-A leading `* ` in a template exercise name marks the runner-strength pool (from a Facebook post, Jul 2026). The `*` is part of the `name` key — starred template entries do not match unstarred names in past workouts, so defaults/progress treat them as distinct exercises. This is intentional.
-
-`apply_latest_defaults` (build.py:35) overwrites template defaults with the most recently recorded weight per exercise name at build time. Template defaults in the JSON are therefore not canonical and drift as workouts are added.
-
-## Conventions
-
-- Bangkok timezone (UTC+7) is used for the "updated" timestamp in `index.html`.
-- Adding a workout = drop a new `workouts/YYYY-MM-DD*.json` and push; CI rebuilds the page.
-- Branch naming seen in history: `claude/<topic>-<id>`. Commits like `log: add workout via web`, `chore: update workout log` (the latter is the CI commit message — don't reuse it for manual commits).
+- **Frontend**: `src/App.tsx` loads immediately from `localStorage` (`gymrec_v2_cache`), syncs in the background via `src/lib/appsScriptAdapter.ts` (`POST` with `Content-Type: text/plain;charset=utf-8` to avoid Apps Script CORS preflight), and applies optimistic writes when logging workouts or editing templates.
+- **Google Drive storage**: Two JSON files in `My Drive / GymRecording/` — `templates.json` and `workouts.json`, managed by `gas/Code.gs` using `DriveApp` + `LockService`.
+- **CI/CD**: `.github/workflows/deploy-pages.yml` builds and deploys `dist/` to the `gh-pages` branch on code changes only. Workout logging does **not** trigger GitHub Actions.
+- **Legacy archive**: `legacy/` holds the archived v1 Python static generator (`build.py`), original `templates/*.json`, and 78 historical `workouts/*.json` (also tagged at `v1-legacy-python`).

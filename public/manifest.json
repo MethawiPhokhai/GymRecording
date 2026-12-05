@@ -1,0 +1,9 @@
+{
+  "name": "Gym Recording",
+  "short_name": "GymLog",
+  "description": "Personal workout log synced with Google Drive",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#08090c",
+  "theme_color": "#08090c"
+}
