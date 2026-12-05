@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3bdd5141-c84d-49a8-b6b7-618da7282894",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/tuscaffy/Desktop/Projects/GymRecording/GymRecording/diagrams/gymrecording-v2.architecture.json",
+  "output": "/Users/tuscaffy/Desktop/Projects/GymRecording/GymRecording/diagrams/gymrecording-v2.architecture.html",
+  "specification": {
+    "sha256": "bf1496c117e7ea7c6176f19260031c010b77097e982c0519f8f6f1dc711edb0a",
+    "bytes": 5032
+  },
+  "artifact": {
+    "sha256": "4a5d02d94eba2b5dcc06c189a5a12532500faf36d8e95d52d44e8ef912e7a313",
+    "bytes": 762485
+  }
+}
