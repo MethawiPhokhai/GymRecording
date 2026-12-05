@@ -532,14 +532,39 @@ input:focus {
   border-color: var(--accent);
 }
 
-.w-num { width: 4.2rem; }
+.w-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.w-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sr-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.sr-x {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.w-num { width: 4.2rem; text-align: center; }
 .w-kg { width: 3.6rem; text-align: center; color: var(--mut); }
 .w-kg:focus { color: var(--ink); }
 .sr-sets { width: 2.8rem; text-align: center; }
 .sr-reps { width: 5.8rem; font-family: var(--mono); text-align: center; }
 .rbs { color: var(--accent2); font-family: var(--mono); }
 .srcell { white-space: nowrap; }
-.exname input { width: 10rem; }
+.exname input { width: 100%; max-width: 14rem; }
 .grp { font-size: 10px; font-weight: 600; opacity: 0.55; white-space: nowrap; margin-left: 0.3rem; }
 .dur { width: 3.6rem; padding: 3px 6px; font-size: 12px; }
 .w-unit {
@@ -547,13 +572,13 @@ input:focus {
   color: var(--mut);
   border: 1px solid var(--line);
   border-radius: 6px;
-  padding: 5px 8px;
+  padding: 5px 7px;
   font-size: 11.5px;
-  margin: 0 5px 0 3px;
   display: inline-block;
   white-space: nowrap;
 }
 .w-unit2 { opacity: 0.65; }
+.sel-row.is-selected td { background: rgba(94, 106, 210, 0.08); }
 
 .addrow {
   background: none;
@@ -725,12 +750,33 @@ input:focus {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-.tpl-edit-row {
-  display: grid;
-  grid-template-columns: 1.5fr 0.9fr 0.6fr 0.5fr 0.5fr auto;
-  gap: 6px;
-  align-items: center;
+.tpl-edit-card {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
   margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tpl-edit-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.tpl-edit-bottom {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.8fr 0.8fr;
+  gap: 6px;
+}
+
+.tpl-edit-top input,
+.tpl-edit-bottom input {
+  width: 100%;
 }
 
 footer {
@@ -745,11 +791,72 @@ footer {
   .statgrid { grid-template-columns: repeat(4, 1fr); }
 }
 
-@media (max-width: 600px) {
-  .main { padding: 16px 14px 28px; }
-  .topbar { align-items: flex-start; flex-direction: column; gap: 12px; padding-bottom: 18px; }
-  .topbar .actions { width: 100%; margin-left: 0; }
+@media (max-width: 640px) {
+  .main { padding: 14px 12px 28px; }
+  .topbar { align-items: flex-start; flex-direction: column; gap: 10px; padding-bottom: 16px; }
+  .topbar .actions { width: 100%; margin-left: 0; gap: 6px; justify-content: space-between; }
+  .top-nav { gap: 2px; }
+  .top-nav button { padding: 7px 9px; font-size: 12px; }
+  .sync-pill { padding: 5px 8px; font-size: 11px; }
+  .icon-btn { padding: 6px 8px; }
   .spark { display: none; }
-  .date { min-width: 64px; }
-  .tpl-edit-row { grid-template-columns: 1fr 1fr; }
+  .date { min-width: 72px; font-size: 12px; }
+  .day { width: auto; font-size: 10.5px; }
+  .card summary { gap: 8px; padding: 11px 12px; }
+  .count { font-size: 11.5px; }
+  th, td { padding: 8px 10px; font-size: 12.5px; }
+  .stat { padding: 11px 12px; }
+  .stat .v { font-size: 20px; }
+
+  /* Mobile 2-row card layout for Plan strength tables (zero clipping, zero horizontal scroll) */
+  .plan-table thead { display: none; }
+  .plan-table,
+  .plan-table tbody { display: block; width: 100%; }
+  .plan-table tr.sel-row {
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    grid-template-areas:
+      "chk name name"
+      "chk weight sr";
+    align-items: center;
+    gap: 8px 6px;
+    padding: 11px 10px;
+    border-bottom: 1px solid #16171c;
+  }
+  .plan-table tr.sel-row:last-child { border-bottom: none; }
+  .plan-table tr.sel-row.is-selected { background: rgba(94, 106, 210, 0.1); }
+  .plan-table td {
+    display: block;
+    padding: 0;
+    border: none;
+    background: transparent !important;
+  }
+  .plan-table td.selcell {
+    grid-area: chk;
+    width: auto;
+    align-self: center;
+  }
+  .plan-table td.exname {
+    grid-area: name;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .plan-table td.wcell {
+    grid-area: weight;
+  }
+  .plan-table td.srcell {
+    grid-area: sr;
+    justify-self: end;
+  }
+  .plan-table .w-group { gap: 4px; }
+  .plan-table .w-num { width: 3.3rem; padding: 5px 3px; font-size: 13px; }
+  .plan-table .w-kg { width: 3.4rem; padding: 5px 3px; font-size: 13px; }
+  .plan-table .w-unit { padding: 4px 5px; font-size: 10.5px; }
+  .plan-table .sr-sets { width: 2.2rem; padding: 5px 2px; font-size: 13px; }
+  .plan-table .sr-reps { width: 3.6rem; padding: 5px 3px; font-size: 13px; }
+  .plan-table .exname input { max-width: 100%; }
+
+  .tpl-edit-bottom { grid-template-columns: 1fr 1fr; }
+  .run-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
 }

@@ -509,7 +509,7 @@ export function PlanView({ templates, onSaveWorkouts, onUpdateTemplate }: PlanVi
             </div>
             <div className="card" style={{ marginTop: 6 }}>
               <div className="tbl-wrap">
-                <table>
+                <table className="plan-table">
                   <thead>
                     <tr>
                       <th />
@@ -522,7 +522,7 @@ export function PlanView({ templates, onSaveWorkouts, onUpdateTemplate }: PlanVi
                     {rows.map((r) => (
                       <tr
                         key={r.key}
-                        className="sel-row"
+                        className={`sel-row ${r.selected ? 'is-selected' : ''}`}
                         onClick={() => updateRow(tpl.type, r.key, { selected: !r.selected })}
                       >
                         <td className="selcell" onClick={(e) => e.stopPropagation()}>
@@ -551,40 +551,51 @@ export function PlanView({ templates, onSaveWorkouts, onUpdateTemplate }: PlanVi
                           )}
                         </td>
                         <td className="wcell" onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="number"
-                            className="w-num"
-                            step="0.5"
-                            placeholder="-"
-                            value={r.lbs}
-                            onChange={(e) => handleLbsChange(tpl.type, r.key, e.target.value)}
-                          />
-                          <span className="w-unit">lbs</span>
-                          <input
-                            type="number"
-                            className="w-kg"
-                            step="0.5"
-                            placeholder="-"
-                            value={r.kg}
-                            onChange={(e) => handleKgChange(tpl.type, r.key, e.target.value)}
-                          />
-                          <span className="w-unit w-unit2">kg</span>
+                          <div className="w-group">
+                            <span className="w-pair">
+                              <input
+                                type="number"
+                                className="w-num"
+                                step="0.5"
+                                inputMode="decimal"
+                                placeholder="-"
+                                value={r.lbs}
+                                onChange={(e) => handleLbsChange(tpl.type, r.key, e.target.value)}
+                              />
+                              <span className="w-unit">lbs</span>
+                            </span>
+                            <span className="w-pair">
+                              <input
+                                type="number"
+                                className="w-kg"
+                                step="0.5"
+                                inputMode="decimal"
+                                placeholder="-"
+                                value={r.kg}
+                                onChange={(e) => handleKgChange(tpl.type, r.key, e.target.value)}
+                              />
+                              <span className="w-unit w-unit2">kg</span>
+                            </span>
+                          </div>
                         </td>
                         <td className="srcell" onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="number"
-                            className="sr-sets"
-                            value={r.sets}
-                            onChange={(e) => updateRow(tpl.type, r.key, { sets: e.target.value })}
-                          />
-                          ×
-                          <input
-                            type="text"
-                            className="sr-reps"
-                            placeholder="12 10 10 8"
-                            value={r.reps}
-                            onChange={(e) => updateRow(tpl.type, r.key, { reps: e.target.value })}
-                          />
+                          <div className="sr-group">
+                            <input
+                              type="number"
+                              className="sr-sets"
+                              inputMode="numeric"
+                              value={r.sets}
+                              onChange={(e) => updateRow(tpl.type, r.key, { sets: e.target.value })}
+                            />
+                            <span className="sr-x">×</span>
+                            <input
+                              type="text"
+                              className="sr-reps"
+                              placeholder="12 10 10 8"
+                              value={r.reps}
+                              onChange={(e) => updateRow(tpl.type, r.key, { reps: e.target.value })}
+                            />
+                          </div>
                         </td>
                       </tr>
                     ))}
