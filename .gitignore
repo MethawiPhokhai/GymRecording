@@ -1,0 +1,7 @@
+node_modules/
+dist/
+migration-output/
+.DS_Store
+*.local
+.env
+.env.*
