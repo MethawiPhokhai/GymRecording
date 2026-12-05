@@ -5,6 +5,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { UnitSwitch } from './components/UnitSwitch';
 import { WeightView } from './components/WeightView';
 import { AppsScriptAdapter } from './lib/appsScriptAdapter';
+import { mergeImportedCardio, parseCardioFile } from './lib/cardioImport';
 import {
   applyLatestDefaults,
   computeSummary,
@@ -224,6 +225,78 @@ export function App() {
     }
   };
 
+  const handleImportCardioFiles = async (files: FileList) => {
+    try {
+      const parsed = [];
+      for (const file of Array.from(files)) {
+        const text = await file.text();
+        parsed.push(...parseCardioFile(file.name, text));
+      }
+      const { workouts: nextWorkouts, added, skipped } = mergeImportedCardio(workouts, parsed);
+      if (added === 0) {
+        showToast(
+          skipped > 0
+            ? `No new sessions (${skipped} duplicate${skipped > 1 ? 's' : ''} skipped).`
+            : 'No Running or Cycling sessions found.'
+        );
+        return;
+      }
+
+      setWorkouts(nextWorkouts);
+      persistLocal(templates, nextWorkouts, lastSyncedAt, true, dirtyTemplates);
+      setDirtyWorkouts(true);
+
+      if (!isConfigured(config)) {
+        setSyncStatus('unconfigured');
+        showToast(`Imported ${added} session${added > 1 ? 's' : ''} locally.`);
+        return;
+      }
+
+      setSyncStatus('syncing');
+      try {
+        const adapter = new AppsScriptAdapter(config);
+        const res = await adapter.saveWorkouts(nextWorkouts);
+        setLastSyncedAt(res.updatedAt);
+        setDirtyWorkouts(false);
+        setSyncStatus(dirtyTemplates ? 'pending' : 'synced');
+        persistLocal(templates, nextWorkouts, res.updatedAt, false, dirtyTemplates);
+        const skipMsg = skipped > 0 ? ` (${skipped} skipped)` : '';
+        showToast(`Imported & synced +${added} cardio session${added > 1 ? 's' : ''}${skipMsg}!`);
+      } catch {
+        setSyncStatus('pending');
+        showToast(`Imported +${added} locally — Drive sync pending.`);
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to import cardio file.');
+    }
+  };
+
+  const handleSyncIntervals = async () => {
+    if (!isConfigured(config)) {
+      setShowSettings(true);
+      return;
+    }
+    setSyncStatus('syncing');
+    try {
+      const adapter = new AppsScriptAdapter(config);
+      const res = await adapter.syncIntervals(30);
+      const sortedW = sortWorkoutsDesc(res.workouts);
+      setWorkouts(sortedW);
+      setLastSyncedAt(res.updatedAt);
+      setDirtyWorkouts(false);
+      setSyncStatus(dirtyTemplates ? 'pending' : 'synced');
+      persistLocal(templates, sortedW, res.updatedAt, false, dirtyTemplates);
+      showToast(
+        res.added > 0
+          ? `Intervals.icu synced: +${res.added} added (${res.skipped} skipped)`
+          : `Intervals.icu up to date (${res.skipped} checked)`
+      );
+    } catch (err) {
+      setSyncStatus('error');
+      showToast(err instanceof Error ? err.message : 'Intervals.icu sync failed.');
+    }
+  };
+
   const handleSaveConfig = async (nextConfig: AppsScriptConfig) => {
     saveConfig(nextConfig);
     setConfig(nextConfig);
@@ -364,7 +437,14 @@ export function App() {
         )}
 
         {view === 'cardio' && (
-          <CardioView resolvedWorkouts={resolvedWorkouts} summary={summary} unit={unit} />
+          <CardioView
+            resolvedWorkouts={resolvedWorkouts}
+            summary={summary}
+            unit={unit}
+            driveConfigured={isConfigured(config)}
+            onImportFiles={handleImportCardioFiles}
+            onSyncIntervals={handleSyncIntervals}
+          />
         )}
 
         {view === 'plan' && (

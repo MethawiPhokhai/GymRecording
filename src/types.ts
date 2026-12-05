@@ -89,12 +89,20 @@ export interface GymDataBundle {
   updatedAt?: string;
 }
 
+export interface SyncIntervalsResult {
+  added: number;
+  skipped: number;
+  workouts: WorkoutSession[];
+  updatedAt: string;
+}
+
 export interface StorageAdapter {
   ping(): Promise<{ ok: boolean; folder?: string; updatedAt?: string; error?: string }>;
   load(): Promise<GymDataBundle>;
   saveWorkouts(workouts: WorkoutSession[]): Promise<{ updatedAt: string }>;
   saveTemplates(templates: WorkoutTemplate[]): Promise<{ updatedAt: string }>;
   saveAll(bundle: GymDataBundle): Promise<{ updatedAt: string }>;
+  syncIntervals?(daysBack?: number): Promise<SyncIntervalsResult>;
 }
 
 export type SyncStatus = 'unconfigured' | 'synced' | 'syncing' | 'pending' | 'error';

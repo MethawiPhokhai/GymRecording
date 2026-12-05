@@ -69,6 +69,11 @@ function doPost(e) {
       });
     }
 
+    if (action === 'syncIntervals') {
+      const daysBack = Number(body.daysBack) || 30;
+      return jsonResponse(syncIntervalsActivities_(folder, daysBack));
+    }
+
     // Write operations acquire a script lock to prevent concurrent overwrites.
     const lock = LockService.getScriptLock();
     lock.waitLock(15000);

@@ -1,4 +1,11 @@
-import type { AppsScriptConfig, GymDataBundle, StorageAdapter, WorkoutSession, WorkoutTemplate } from '../types';
+import type {
+  AppsScriptConfig,
+  GymDataBundle,
+  StorageAdapter,
+  SyncIntervalsResult,
+  WorkoutSession,
+  WorkoutTemplate,
+} from '../types';
 
 interface GasResponse {
   ok: boolean;
@@ -7,6 +14,8 @@ interface GasResponse {
   updatedAt?: string;
   templates?: WorkoutTemplate[];
   workouts?: WorkoutSession[];
+  added?: number;
+  skipped?: number;
 }
 
 /**
@@ -77,5 +86,15 @@ export class AppsScriptAdapter implements StorageAdapter {
       workouts: bundle.workouts,
     });
     return { updatedAt: res.updatedAt ?? new Date().toISOString() };
+  }
+
+  async syncIntervals(daysBack = 30): Promise<SyncIntervalsResult> {
+    const res = await this.post({ action: 'syncIntervals', daysBack });
+    return {
+      added: res.added ?? 0,
+      skipped: res.skipped ?? 0,
+      workouts: Array.isArray(res.workouts) ? res.workouts : [],
+      updatedAt: res.updatedAt ?? new Date().toISOString(),
+    };
   }
 }
