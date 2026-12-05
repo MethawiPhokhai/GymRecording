@@ -13,6 +13,7 @@ export interface TemplateClassItem {
 
 export interface WorkoutTemplate {
   type: string;
+  hint?: string;
   exercises?: TemplateExercise[];
   classes?: TemplateClassItem[];
   default_distance_km?: number | null;
@@ -98,3 +99,21 @@ export interface StorageAdapter {
 
 export type SyncStatus = 'unconfigured' | 'synced' | 'syncing' | 'pending' | 'error';
 export type ViewKey = 'weight' | 'cardio' | 'plan';
+export type WeightUnit = 'lbs' | 'kg';
+
+export interface MuscleVolumeWeek {
+  weekKey: string;
+  mondayIso: string;
+  label: string;
+}
+
+export interface MuscleVolumeRow {
+  group: string;
+  values: number[];
+  rowMax: number;
+}
+
+export interface MuscleVolumeMatrix {
+  weeks: MuscleVolumeWeek[];
+  rows: MuscleVolumeRow[];
+}

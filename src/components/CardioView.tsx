@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react';
 import { isStrengthType } from '../lib/domain';
-import type { SummaryStats, WorkoutSession } from '../types';
+import type { SummaryStats, WeightUnit, WorkoutSession } from '../types';
 import { WorkoutCard } from './WorkoutCard';
 
 interface CardioViewProps {
   resolvedWorkouts: WorkoutSession[];
   summary: SummaryStats;
+  unit: WeightUnit;
 }
 
 const PAGE_SIZE = 10;
 
-export function CardioView({ resolvedWorkouts, summary }: CardioViewProps) {
+export function CardioView({ resolvedWorkouts, summary, unit }: CardioViewProps) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const cardioSessions = useMemo(
@@ -55,7 +56,7 @@ export function CardioView({ resolvedWorkouts, summary }: CardioViewProps) {
         ) : (
           <>
             {cardioSessions.slice(0, visibleCount).map((entry) => (
-              <WorkoutCard key={entry.id} entry={entry} />
+              <WorkoutCard key={entry.id} entry={entry} unit={unit} />
             ))}
             {visibleCount < cardioSessions.length && (
               <button

@@ -3,12 +3,14 @@ import {
   TEMPLATE_ORDER,
   collectProgress,
   formatSetsReps,
+  formatWeightInUnit,
   isStrengthType,
   trendVsPrev,
   typeColor,
 } from '../lib/domain';
-import type { SummaryStats, WorkoutSession, WorkoutTemplate } from '../types';
+import type { SummaryStats, WeightUnit, WorkoutSession, WorkoutTemplate } from '../types';
 import { Sparkline } from './Sparkline';
+import { VolumeHeatmap } from './VolumeHeatmap';
 import { WorkoutCard } from './WorkoutCard';
 
 interface WeightViewProps {
@@ -16,6 +18,7 @@ interface WeightViewProps {
   rawWorkouts: WorkoutSession[];
   templates: WorkoutTemplate[];
   summary: SummaryStats;
+  unit: WeightUnit;
 }
 
 const PAGE_SIZE = 10;
@@ -25,6 +28,7 @@ export function WeightView({
   rawWorkouts,
   templates,
   summary,
+  unit,
 }: WeightViewProps) {
   const [filter, setFilter] = useState<string>('all');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
@@ -59,6 +63,8 @@ export function WeightView({
         <h2>Weight Training</h2>
         <p>Strength sessions, exercise progress, and recent training logs.</p>
       </div>
+
+      <VolumeHeatmap workouts={rawWorkouts} weeks={12} />
 
       <div className="statgrid">
         <div className="stat">
@@ -112,12 +118,13 @@ export function WeightView({
             {filteredProgress.map((item) => {
               const latest = item.points[item.points.length - 1];
               const prev = item.points.length > 1 ? item.points[item.points.length - 2] : null;
-              const trend = trendVsPrev(prev, latest);
+              const trend = trendVsPrev(prev, latest, unit);
               const color = typeColor(item.type);
               const srLatest = latest.work
                 ? formatSetsReps(latest.sets, latest.reps, latest.reps_by_set)
                 : '';
-              const latestStr = [latest.weight, srLatest, latest.date].filter(Boolean).join(' · ');
+              const latestWeightStr = formatWeightInUnit(latest.w, unit, 'BW');
+              const latestStr = [latestWeightStr, srLatest, latest.date].filter(Boolean).join(' · ');
 
               return (
                 <details key={item.name} className="card">
@@ -155,11 +162,11 @@ export function WeightView({
                       <tbody>
                         {[...item.points].reverse().map((p, idx, arr) => {
                           const pPrev = idx < arr.length - 1 ? arr[idx + 1] : null;
-                          const pt = trendVsPrev(pPrev, p);
+                          const pt = trendVsPrev(pPrev, p, unit);
                           return (
                             <tr key={`${p.date}-${idx}`}>
                               <td>{p.date}</td>
-                              <td>{p.weight}</td>
+                              <td>{formatWeightInUnit(p.w, unit, 'BW')}</td>
                               <td>
                                 {p.work ? formatSetsReps(p.sets, p.reps, p.reps_by_set) : '-'}
                               </td>
@@ -189,7 +196,7 @@ export function WeightView({
       <section className="focus-section">
         <div className="section-title">Recent sessions</div>
         {weightSessions.slice(0, visibleCount).map((entry) => (
-          <WorkoutCard key={entry.id} entry={entry} />
+          <WorkoutCard key={entry.id} entry={entry} unit={unit} />
         ))}
         {visibleCount < weightSessions.length && (
           <button

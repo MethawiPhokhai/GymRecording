@@ -1,9 +1,11 @@
 import type {
   ExerciseProgress,
   LoggedExercise,
+  MuscleVolumeMatrix,
   ProgressPoint,
   SummaryStats,
   TrendClass,
+  WeightUnit,
   WorkoutSession,
   WorkoutTemplate,
 } from '../types';
@@ -80,6 +82,236 @@ export function lbsToKg(lbs: number): number {
 
 export function kgToLbs(kg: number): number {
   return roundHalf(kg * KG_TO_LBS);
+}
+
+export function fromCanonicalLbs(lbs: number, unit: WeightUnit): number {
+  return unit === 'kg' ? roundHalf(lbs / KG_TO_LBS) : lbs;
+}
+
+export function toCanonicalLbs(value: number, unit: WeightUnit): number {
+  return unit === 'kg' ? roundHalf(value * KG_TO_LBS) : value;
+}
+
+export function formatNumberCompact(v: number): string {
+  return String(Number(v.toFixed(1)));
+}
+
+export function formatWeightInUnit(
+  lbs: number | null | undefined,
+  unit: WeightUnit,
+  emptyLabel = '-'
+): string {
+  if (lbs == null || !Number.isFinite(lbs) || lbs <= 0) return emptyLabel;
+  return `${formatNumberCompact(fromCanonicalLbs(lbs, unit))} ${unit}`;
+}
+
+export const MUSCLE_GROUP_ORDER = [
+  'Chest',
+  'Back/Lats',
+  'Shoulders',
+  'Biceps',
+  'Triceps',
+  'Quads',
+  'Hamstrings/Glutes',
+  'Calves',
+  'Core',
+  'Forearms',
+  'Other',
+] as const;
+
+export const EXERCISE_MUSCLE_GROUP: Record<string, string> = {
+  // Chest
+  'incline bench press': 'Chest',
+  'machine chest press': 'Chest',
+  'chest fly': 'Chest',
+  'barbell bench press': 'Chest',
+  'supine bench press': 'Chest',
+  // Back/Lats
+  deadlift: 'Back/Lats',
+  'lat pulldown': 'Back/Lats',
+  'back cable rowing': 'Back/Lats',
+  'back cable pull': 'Back/Lats',
+  'pull up': 'Back/Lats',
+  'back hyperextension': 'Back/Lats',
+  // Shoulders
+  'face pull': 'Shoulders',
+  'overhead face pull': 'Shoulders',
+  'shoulder press': 'Shoulders',
+  'dumbbell shoulder press': 'Shoulders',
+  'machine shoulder press': 'Shoulders',
+  'lateral raise': 'Shoulders',
+  'dumbbell front raise': 'Shoulders',
+  'plate front raise': 'Shoulders',
+  'dumbell rear delt fly': 'Shoulders',
+  // Biceps
+  'bicep curl': 'Biceps',
+  'dumbbell curl': 'Biceps',
+  'barbell curl': 'Biceps',
+  // Triceps
+  'cable tricep press down': 'Triceps',
+  // Quads
+  'bulgarian split squat': 'Quads',
+  squat: 'Quads',
+  'jump squat': 'Quads',
+  'leg extension': 'Quads',
+  'goblet squat': 'Quads',
+  'cossack squat': 'Quads',
+  // Hamstrings/Glutes
+  'single-leg rdl': 'Hamstrings/Glutes',
+  'romanian deadlift': 'Hamstrings/Glutes',
+  'hip thrust': 'Hamstrings/Glutes',
+  'glute bridge': 'Hamstrings/Glutes',
+  'single-leg glute bridge': 'Hamstrings/Glutes',
+  // Calves
+  'calf raise': 'Calves',
+  'bent-knee single-leg calf raise': 'Calves',
+  'seated calf raise': 'Calves',
+  // Core
+  'bird dog': 'Core',
+  'side plank': 'Core',
+  'curl-up': 'Core',
+  'cat-cow': 'Core',
+  'dead bug (long lever)': 'Core',
+  'dead bug': 'Core',
+  'pallof march': 'Core',
+  'pallof press': 'Core',
+  'cable crunch': 'Core',
+  'hanging leg raise': 'Core',
+  'reverse crunch': 'Core',
+  'suitcase carry': 'Core',
+  'windshield wipers': 'Core',
+  'incline sit up': 'Core',
+  // Other (isolation / mobility / stretch)
+  'tibialis raise': 'Other',
+  'lateral band walk': 'Other',
+  'copenhagen adductor': 'Other',
+  clamshell: 'Other',
+  'standing hip abduction': 'Other',
+  'hip hinge drill': 'Other',
+  'hip flexor stretch': 'Other',
+  'standing hip flexor stretch': 'Other',
+  'kneeling lunge stretch': 'Other',
+  'couch stretch': 'Other',
+  'thoracic extension (foam roller)': 'Other',
+  'open book rotation': 'Other',
+  "runner's lunge": 'Other',
+  'deep squat': 'Other',
+  'cobra flow': 'Other',
+};
+
+export function muscleGroupFor(name: string): string {
+  let key = name.trim();
+  if (key.startsWith('* ')) {
+    key = key.slice(2);
+  }
+  key = key.trim().toLowerCase();
+  return EXERCISE_MUSCLE_GROUP[key] ?? 'Other';
+}
+
+const SHORT_MONTHS = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+export function isoWeekKey(
+  dateStr: string
+): { weekKey: string; mondayIso: string; label: string } | null {
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return null;
+  const [y, m, d] = parts;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (Number.isNaN(dt.getTime())) return null;
+
+  const weekdayMon0 = (dt.getUTCDay() + 6) % 7; // Mon=0 .. Sun=6
+  const monday = new Date(dt);
+  monday.setUTCDate(dt.getUTCDate() - weekdayMon0);
+  const mondayIso = monday.toISOString().slice(0, 10);
+
+  // ISO week number via Thursday of the same week
+  const thursday = new Date(monday);
+  thursday.setUTCDate(monday.getUTCDate() + 3);
+  const isoYear = thursday.getUTCFullYear();
+  const jan4 = new Date(Date.UTC(isoYear, 0, 4));
+  const jan4Mon0 = (jan4.getUTCDay() + 6) % 7;
+  const week1Monday = new Date(jan4);
+  week1Monday.setUTCDate(jan4.getUTCDate() - jan4Mon0);
+  const weekNum = Math.round((monday.getTime() - week1Monday.getTime()) / (7 * 86400000)) + 1;
+
+  const label = `${SHORT_MONTHS[monday.getUTCMonth()]} ${monday.getUTCDate()}`;
+  return {
+    weekKey: `${isoYear}-W${String(weekNum).padStart(2, '0')}`,
+    mondayIso,
+    label,
+  };
+}
+
+export function collectMuscleVolume(
+  rawWorkouts: WorkoutSession[],
+  maxWeeks = 12
+): MuscleVolumeMatrix {
+  const weekly = new Map<string, Map<string, number>>();
+  const weekMeta = new Map<string, { weekKey: string; mondayIso: string; label: string }>();
+
+  for (const entry of rawWorkouts) {
+    if (entry.type === 'Class' || entry.type === 'Running' || entry.type === 'Cycling') {
+      continue;
+    }
+    const wk = isoWeekKey(entry.date);
+    if (!wk) continue;
+    weekMeta.set(wk.weekKey, wk);
+
+    for (const ex of entry.exercises ?? []) {
+      if (!ex.completed) continue;
+      const point = pointFromExercise(entry.date, ex);
+      if (!point || point.volume == null) continue;
+
+      const group = muscleGroupFor(ex.name);
+      let byWeek = weekly.get(group);
+      if (!byWeek) {
+        byWeek = new Map<string, number>();
+        weekly.set(group, byWeek);
+      }
+      byWeek.set(wk.weekKey, (byWeek.get(wk.weekKey) ?? 0) + point.volume);
+    }
+  }
+
+  const weeks = [...weekMeta.values()]
+    .sort((a, b) => a.mondayIso.localeCompare(b.mondayIso))
+    .slice(-maxWeeks);
+
+  if (weeks.length === 0) {
+    return { weeks: [], rows: [] };
+  }
+
+  const rows = MUSCLE_GROUP_ORDER.map((group) => {
+    const byWeek = weekly.get(group);
+    if (!byWeek) return null;
+    const values = weeks.map((w) => byWeek.get(w.weekKey) ?? 0);
+    const rowMax = Math.max(...values, 0);
+    return { group, values, rowMax };
+  }).filter((r): r is NonNullable<typeof r> => r !== null);
+
+  return { weeks, rows };
+}
+
+/**
+ * Maps exercise name -> list of routine types it appears in (for "also in ..."
+ * hints and shared cross-routine ticking).
+ */
+export function computeCrossRoutineHomes(
+  templates: WorkoutTemplate[]
+): Map<string, string[]> {
+  const homes = new Map<string, string[]>();
+  for (const tpl of orderTemplates(templates)) {
+    for (const ex of tpl.exercises ?? []) {
+      const list = homes.get(ex.name) ?? [];
+      if (!list.includes(tpl.type)) {
+        list.push(tpl.type);
+      }
+      homes.set(ex.name, list);
+    }
+  }
+  return homes;
 }
 
 export function typeColor(workoutType: string): string {
@@ -286,7 +518,8 @@ function cmp(a: number | null, b: number | null): number {
 
 export function trendVsPrev(
   prev: ProgressPoint | null,
-  cur: ProgressPoint
+  cur: ProgressPoint,
+  unit: WeightUnit = 'lbs'
 ): { cls: TrendClass; label: string } {
   if (!prev) return { cls: 'new', label: '● new' };
 
@@ -294,11 +527,11 @@ export function trendVsPrev(
   if (prev.w != null && cur.w != null) {
     d = cmp(cur.w, prev.w);
     if (d !== 0) {
-      const diff = roundHalf(cur.w - prev.w);
+      const diff = roundHalf(fromCanonicalLbs(cur.w, unit) - fromCanonicalLbs(prev.w, unit));
       const sign = diff > 0 ? '+' : '';
       return d > 0
-        ? { cls: 'up', label: `▲ ${sign}${diff} lbs` }
-        : { cls: 'down', label: `▼ ${diff} lbs` };
+        ? { cls: 'up', label: `▲ ${sign}${diff} ${unit}` }
+        : { cls: 'down', label: `▼ ${diff} ${unit}` };
     }
     d = cmp(cur.work, prev.work);
   } else if (prev.w == null && cur.w != null) {

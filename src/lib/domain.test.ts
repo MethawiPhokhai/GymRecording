@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyLatestDefaults,
+  collectMuscleVolume,
   collectProgress,
+  computeCrossRoutineHomes,
   computeSummary,
+  formatWeightInUnit,
+  fromCanonicalLbs,
+  isoWeekKey,
   kgToLbs,
   lbsToKg,
   mergeLoggedSessions,
+  muscleGroupFor,
   parseRepsInput,
   resolveSession,
+  toCanonicalLbs,
   trendVsPrev,
 } from './domain';
 import type { WorkoutSession, WorkoutTemplate } from '../types';
@@ -183,5 +190,59 @@ describe('domain logic', () => {
     expect(stats.distance).toBe(5.2);
     expect(stats.runWeek).toBe(5.2);
     expect(stats.total).toBe(3);
+  });
+
+  it('converts canonical lbs to/from kg without drift and formats unit', () => {
+    expect(fromCanonicalLbs(44, 'lbs')).toBe(44);
+    expect(fromCanonicalLbs(44, 'kg')).toBe(20);
+    expect(toCanonicalLbs(20, 'kg')).toBe(44);
+    expect(formatWeightInUnit(44, 'kg')).toBe('20 kg');
+    expect(formatWeightInUnit(null, 'lbs', 'BW')).toBe('BW');
+  });
+
+  it('maps muscle groups (stripping leading "* ") and builds 12-week volume heat map', () => {
+    expect(muscleGroupFor('* Bulgarian split squat')).toBe('Quads');
+    expect(muscleGroupFor('Incline bench press')).toBe('Chest');
+    expect(muscleGroupFor('Unknown move')).toBe('Other');
+
+    const wk = isoWeekKey('2026-12-02');
+    expect(wk?.mondayIso).toBe('2026-11-30');
+    expect(wk?.label).toBe('Nov 30');
+
+    const workouts: WorkoutSession[] = [
+      {
+        id: 'w1',
+        date: '2026-11-26',
+        day: 'Thursday',
+        type: 'Push A',
+        exercises: [{ name: 'Incline bench press', completed: true, weight_lbs: 20, sets: 4, reps: 10 }],
+      },
+      {
+        id: 'w2',
+        date: '2026-12-02',
+        day: 'Wednesday',
+        type: 'Push A',
+        exercises: [{ name: 'Incline bench press', completed: true, weight_lbs: 25, sets: 4, reps: 10 }],
+      },
+    ];
+    const matrix = collectMuscleVolume(workouts, 12);
+    expect(matrix.weeks).toHaveLength(2);
+    expect(matrix.rows).toHaveLength(1);
+    expect(matrix.rows[0].group).toBe('Chest');
+    expect(matrix.rows[0].values).toEqual([800, 1000]);
+    expect(matrix.rows[0].rowMax).toBe(1000);
+  });
+
+  it('computeCrossRoutineHomes tracks exercises shared across multiple routines', () => {
+    const templates: WorkoutTemplate[] = [
+      ...SAMPLE_TEMPLATES,
+      {
+        type: 'Busy',
+        exercises: [{ name: 'Incline bench press', group: 'Push', default_sets: 3, default_reps: 6 }],
+      },
+    ];
+    const homes = computeCrossRoutineHomes(templates);
+    expect(homes.get('Incline bench press')).toEqual(['Push A', 'Busy']);
+    expect(homes.get('Shoulder press')).toEqual(['Push A']);
   });
 });
