@@ -1,11 +1,11 @@
-# คู่มือเชื่อมต่อ Intervals.icu (ฟรี 100% — ดึงวิ่ง/ปั่นจาก Garmin หรือ Apple Watch)
+# คู่มือเชื่อมต่อ Intervals.icu (ฟรี 100% — ดึง Running / Cycling / Swimming / Hiking จาก Garmin)
 
-เมื่อพร้อมใช้งาน สามารถตั้งค่าครั้งเดียว (~3 นาที) เพื่อให้ Google Apps Script ดึงข้อมูลวิ่งและปั่นจาก **Intervals.icu** เข้า `workouts.json` บน Google Drive อัตโนมัติได้ทั้งแบบตั้งเวลาและกดปุ่มบนหน้าเว็บครับ
+เมื่อพร้อมใช้งาน สามารถตั้งค่าครั้งเดียว (~3 นาที) เพื่อให้ Google Apps Script ดึงข้อมูลคาร์ดิโอ (**Running, Cycling, Swimming, Hiking**) จาก **Intervals.icu** เข้า `workouts.json` บน Google Drive อัตโนมัติ โดย **ข้าม Weight Training** เพื่อยึดข้อมูลเวทจากหน้าเว็บ GymRecording 100% ครับ
 
-## ขั้นตอนที่ 1: เชื่อม Garmin / Apple Watch กับ Intervals.icu (ฟรี)
+## ขั้นตอนที่ 1: เชื่อม Garmin กับ Intervals.icu (ฟรี)
 1. สมัครใช้งานฟรีที่ [https://intervals.icu](https://intervals.icu)
-2. ไปที่ **Settings** → เชื่อมต่อ **Garmin Connect** (Official Direct Sync ฟรี) หรือแอปที่ซิงก์จาก Apple Health
-3. เลื่อนลงไปที่หัวข้อ **Developer Settings** → กดสร้าง **API Key** แล้วคัดลอกเก็บไว้
+2. ไปที่ **Settings → Connections** → ในกล่อง **`connect powered by Garmin`** ติ๊ก **Download activities** และกด **IMPORT ALL GARMIN DATA** *(แนะนำให้ต่อ Garmin โดยตรง อย่าดึงผ่าน Strava เพราะกฎ Strava API ห้ามส่งต่อข้อมูลผ่าน API)*
+3. ไปที่แท็บ **SETTINGS** → เลื่อนลงไปที่หัวข้อ **Developer Settings** → กดสร้าง **API Key** แล้วคัดลอกเก็บไว้
 
 ## ขั้นตอนที่ 2: เพิ่มไฟล์ `IntervalsSync.gs` ใน Google Apps Script
 1. เปิดโปรเจกต์ `GymRecording API` เดิมบน [https://script.google.com](https://script.google.com)

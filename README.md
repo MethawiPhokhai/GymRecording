@@ -1,6 +1,6 @@
 # Gym Recording (v2)
 
-Personal workout log — **Vite + React + TypeScript Static SPA** hosted on GitHub Pages, synced directly with **Google Drive** via a personal **Google Apps Script Web App**, with 100% free running/cycling import via **Intervals.icu** and **GPX / TCX / Garmin CSV**.
+Personal workout log — **Vite + React + TypeScript Static SPA** hosted on GitHub Pages, synced directly with **Google Drive** via a personal **Google Apps Script Web App**, with 100% free cardio sync (**Running, Cycling, Swimming, Hiking**) via **Intervals.icu** and **GPX / TCX / Garmin CSV**.
 
 > Live app → [**GymRecording on GitHub Pages**](https://methawiphokhai.github.io/GymRecording/)
 > Interactive Architecture Diagram → [**Archify Architecture Diagram**](diagrams/gymrecording-v2.architecture.html)
@@ -52,14 +52,17 @@ Google Apps Script Web Apps do not answer CORS `OPTIONS` preflight requests. Sen
 - **Template Editor (`TemplateEditorModal.tsx`)**: Add, rename, or remove exercises in any strength template and sync straight to `templates.json`.
 
 ### 4. Free Cardio Sync & File Import (`src/components/CardioView.tsx`, `src/lib/cardioImport.ts`, `gas/IntervalsSync.gs`)
+- **Data Ownership (Source of Truth)**:
+  - **Weight Training**: Logged exclusively in **GymRecording** (Intervals.icu strength activities are intentionally skipped so gym logs are never duplicated or overwritten).
+  - **Cardio (`Running`, `Cycling`, `Swimming`, `Hiking`)**: Synced automatically from **Garmin Connect → Intervals.icu** or imported via **GPX / TCX / Garmin CSV** (while `Class` is logged on the web app).
 - **Option B — Intervals.icu Free Personal API (Auto-sync / On-demand)**:
-  - Connects Garmin Connect (Official free sync) or Apple Watch via [Intervals.icu](https://intervals.icu) (free personal tier).
-  - Runs automatically on a Google Apps Script Time-driven Trigger (`scheduledIntervalsSync`) or on demand via the **Sync Intervals.icu** button on the **Cardio** tab.
-  - Automatically deduplicates against existing manual logs (same date + distance ±0.15 km or duration ±2 min).
+  - Connects **Garmin Connect** directly to [Intervals.icu](https://intervals.icu) (free personal tier; avoid routing through Strava due to Strava API forwarding restrictions).
+  - Syncs `Running`, `Cycling`, `Swimming` (pace in `/100m`), and `Hiking` (pace in `min/km`) automatically via Apps Script Time-driven Trigger (`scheduledIntervalsSync`) or on demand via the **Sync Intervals.icu** button on the **Cardio** tab.
+  - Automatically deduplicates against existing logs (same date + distance/duration tolerance).
   - Setup guide: [`gas/INTERVALS_SETUP.md`](gas/INTERVALS_SETUP.md).
 - **Option C — Browser-side GPX / TCX / Garmin CSV Import**:
-  - Click **Import GPX / TCX / CSV** on the **Cardio** tab to upload one or multiple `.gpx`, `.tcx`, or Garmin Connect `Activities.csv` files.
-  - Parses duration, distance, pace (`min/km`), avg HR, calories, and title directly in the browser, deduplicates automatically, and syncs to Google Drive.
+  - Click **Import GPX / TCX / CSV** on the **Cardio** tab to upload one or multiple `.gpx`, `.tcx`, or Garmin Connect `Activities.csv` files (`Running`, `Cycling`, `Swimming`, `Hiking`).
+  - Parses duration, distance, pace, avg HR, calories, and title directly in the browser, deduplicates automatically, and syncs to Google Drive.
 
 ---
 
