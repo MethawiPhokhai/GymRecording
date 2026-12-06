@@ -63,6 +63,7 @@ export const TYPE_COLORS: Record<string, string> = {
   Class: '#a04ff7',
   Running: '#4ff7a0',
   Cycling: '#33c3f0',
+  Swimming: '#38bdf8',
   'Hip Flexor': '#e39d4f',
   'Long Sitting': '#8f7dff',
 };
@@ -253,7 +254,12 @@ export function collectMuscleVolume(
   const weekMeta = new Map<string, { weekKey: string; mondayIso: string; label: string }>();
 
   for (const entry of rawWorkouts) {
-    if (entry.type === 'Class' || entry.type === 'Running' || entry.type === 'Cycling') {
+    if (
+      entry.type === 'Class' ||
+      entry.type === 'Running' ||
+      entry.type === 'Cycling' ||
+      entry.type === 'Swimming'
+    ) {
       continue;
     }
     const wk = isoWeekKey(entry.date);
@@ -441,7 +447,7 @@ export function resolveSession(
     return { ...entry, duration_minutes: duration };
   }
 
-  if (entry.type === 'Running' || entry.type === 'Cycling') {
+  if (entry.type === 'Running' || entry.type === 'Cycling' || entry.type === 'Swimming') {
     return entry;
   }
 
@@ -572,7 +578,12 @@ export function collectProgress(
   const chronological = [...workouts].sort((a, b) => a.date.localeCompare(b.date));
 
   for (const entry of chronological) {
-    if (entry.type === 'Class' || entry.type === 'Running' || entry.type === 'Cycling') {
+    if (
+      entry.type === 'Class' ||
+      entry.type === 'Running' ||
+      entry.type === 'Cycling' ||
+      entry.type === 'Swimming'
+    ) {
       continue;
     }
     for (const ex of entry.exercises ?? []) {
@@ -675,7 +686,7 @@ export function mergeLoggedSessions(
   }));
 
   for (const item of incoming) {
-    if (item.type === 'Running' || item.type === 'Cycling') {
+    if (item.type === 'Running' || item.type === 'Cycling' || item.type === 'Swimming') {
       const baseSlug = `${item.date}-${slugify(item.type)}-web`;
       let id = baseSlug;
       let n = 2;

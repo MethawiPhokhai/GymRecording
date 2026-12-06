@@ -26,6 +26,11 @@ const ICU_CYCLE_TYPES = {
   IndoorCycling: true,
 };
 
+const ICU_SWIM_TYPES = {
+  Swim: true,
+  OpenWaterSwim: true,
+};
+
 const DAY_NAMES_EN = [
   'Sunday',
   'Monday',
@@ -127,6 +132,7 @@ function mapIntervalsActivity_(act) {
   var workoutType = null;
   if (ICU_RUN_TYPES[rawType]) workoutType = 'Running';
   else if (ICU_CYCLE_TYPES[rawType]) workoutType = 'Cycling';
+  else if (ICU_SWIM_TYPES[rawType]) workoutType = 'Swimming';
   else return null;
 
   var dateStr = String(act.start_date_local).slice(0, 10);
@@ -151,6 +157,11 @@ function mapIntervalsActivity_(act) {
     }
   } else if (workoutType === 'Cycling' && distKm != null && distKm > 0) {
     entry.distance_km = distKm;
+  } else if (workoutType === 'Swimming' && distKm != null && distKm > 0) {
+    entry.distance_km = distKm;
+    if (sec > 0 && distM > 0) {
+      entry.pace = formatPacePer100m_(sec / (distM / 100));
+    }
   }
 
   if (act.average_heartrate != null && Number(act.average_heartrate) > 0) {
@@ -171,6 +182,13 @@ function formatPaceMinPerKm_(secPerKm) {
   var mins = Math.floor(totalSec / 60);
   var secs = totalSec % 60;
   return mins + ':' + (secs < 10 ? '0' : '') + secs + ' min/km';
+}
+
+function formatPacePer100m_(secPer100m) {
+  var totalSec = Math.round(secPer100m);
+  var mins = Math.floor(totalSec / 60);
+  var secs = totalSec % 60;
+  return mins + ':' + (secs < 10 ? '0' : '') + secs + ' /100m';
 }
 
 function weekdayFromIso_(isoDate) {
@@ -220,12 +238,17 @@ function isDuplicateCardio_(existing, item) {
         item.duration_minutes != null &&
         Math.abs(Number(e.duration_minutes) - Number(item.duration_minutes)) <= 2;
       if (distClose || durClose) return true;
-    } else if (item.type === 'Cycling') {
+    } else if (item.type === 'Cycling' || item.type === 'Swimming') {
       var cDurClose =
         e.duration_minutes != null &&
         item.duration_minutes != null &&
         Math.abs(Number(e.duration_minutes) - Number(item.duration_minutes)) <= 2;
-      if (cDurClose) return true;
+      var sDistClose =
+        item.type === 'Swimming' &&
+        e.distance_km != null &&
+        item.distance_km != null &&
+        Math.abs(Number(e.distance_km) - Number(item.distance_km)) <= 0.1;
+      if (cDurClose || sDistClose) return true;
     }
   }
   return false;

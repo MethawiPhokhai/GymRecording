@@ -37,8 +37,11 @@ function dateFromTimestamp(ts: string): { date: string; day: string } {
   return getBangkokDateInfo();
 }
 
-function detectCardioType(label: string): 'Running' | 'Cycling' | null {
+function detectCardioType(label: string): 'Running' | 'Cycling' | 'Swimming' | null {
   const s = label.toLowerCase();
+  if (s.includes('swim')) {
+    return 'Swimming';
+  }
   if (s.includes('cycl') || s.includes('bik') || s.includes('ride') || s.includes('spin')) {
     return 'Cycling';
   }
@@ -352,12 +355,17 @@ function isDuplicateCardio(existing: WorkoutSession[], item: ImportedCardioEntry
         Math.abs(e.duration_minutes - item.duration_minutes) <= 2;
       return distClose || durClose;
     }
-    if (item.type === 'Cycling') {
-      return (
+    if (item.type === 'Cycling' || item.type === 'Swimming') {
+      const durClose =
         e.duration_minutes != null &&
         item.duration_minutes != null &&
-        Math.abs(e.duration_minutes - item.duration_minutes) <= 2
-      );
+        Math.abs(e.duration_minutes - item.duration_minutes) <= 2;
+      const swimDistClose =
+        item.type === 'Swimming' &&
+        e.distance_km != null &&
+        item.distance_km != null &&
+        Math.abs(e.distance_km - item.distance_km) <= 0.1;
+      return durClose || swimDistClose;
     }
     return false;
   });

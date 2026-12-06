@@ -18,7 +18,7 @@ function Badge({ label }: { label: string }) {
 }
 
 export function WorkoutCard({ entry, unit }: { entry: WorkoutSession; unit: WeightUnit }) {
-  if (entry.type === 'Running' || entry.type === 'Cycling') {
+  if (entry.type === 'Running' || entry.type === 'Cycling' || entry.type === 'Swimming') {
     const parts: string[] = [];
     if (entry.duration_minutes) {
       const totalMin = Math.round(entry.duration_minutes);
@@ -26,7 +26,13 @@ export function WorkoutCard({ entry, unit }: { entry: WorkoutSession; unit: Weig
       const m = totalMin % 60;
       parts.push(h ? `${h}h ${m}min` : `${m} min`);
     }
-    if (entry.distance_km) parts.push(`${entry.distance_km} km`);
+    if (entry.distance_km) {
+      parts.push(
+        entry.type === 'Swimming' && entry.distance_km < 1
+          ? `${Math.round(entry.distance_km * 1000)} m`
+          : `${entry.distance_km} km`
+      );
+    }
     if (entry.pace) parts.push(`pace ${entry.pace}`);
     const summaryStr = parts.join(' · ');
     const detailParts = [...parts];

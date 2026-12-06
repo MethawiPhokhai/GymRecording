@@ -182,11 +182,12 @@ describe('domain logic', () => {
       { id: '1', date: '2026-10-01', day: 'Thursday', type: 'Push A', exercises: [] },
       { id: '2', date: '2026-10-02', day: 'Friday', type: 'Running', distance_km: 5.2 },
       { id: '3', date: '2026-10-04', day: 'Sunday', type: 'Cycling', duration_minutes: 30 },
+      { id: '4', date: '2026-10-04', day: 'Sunday', type: 'Swimming', duration_minutes: 25, distance_km: 0.8 },
     ];
     const stats = computeSummary(workouts, '2026-10-04');
-    expect(stats.last30).toBe(3);
+    expect(stats.last30).toBe(4);
     expect(stats.weight).toBe(1);
-    expect(stats.cardio).toBe(2);
+    expect(stats.cardio).toBe(3);
     expect(stats.distance).toBe(5.2);
     expect(stats.runWeek).toBe(5.2);
     expect(stats.total).toBe(3);
