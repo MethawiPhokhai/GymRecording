@@ -31,6 +31,12 @@ const ICU_SWIM_TYPES = {
   OpenWaterSwim: true,
 };
 
+const ICU_HIKE_TYPES = {
+  Hike: true,
+  Hiking: true,
+  Mountaineering: true,
+};
+
 const DAY_NAMES_EN = [
   'Sunday',
   'Monday',
@@ -133,6 +139,7 @@ function mapIntervalsActivity_(act) {
   if (ICU_RUN_TYPES[rawType]) workoutType = 'Running';
   else if (ICU_CYCLE_TYPES[rawType]) workoutType = 'Cycling';
   else if (ICU_SWIM_TYPES[rawType]) workoutType = 'Swimming';
+  else if (ICU_HIKE_TYPES[rawType]) workoutType = 'Hiking';
   else return null;
 
   var dateStr = String(act.start_date_local).slice(0, 10);
@@ -161,6 +168,11 @@ function mapIntervalsActivity_(act) {
     entry.distance_km = distKm;
     if (sec > 0 && distM > 0) {
       entry.pace = formatPacePer100m_(sec / (distM / 100));
+    }
+  } else if (workoutType === 'Hiking' && distKm != null && distKm > 0) {
+    entry.distance_km = distKm;
+    if (sec > 0 && distKm > 0) {
+      entry.pace = formatPaceMinPerKm_(sec / distKm);
     }
   }
 
@@ -238,16 +250,16 @@ function isDuplicateCardio_(existing, item) {
         item.duration_minutes != null &&
         Math.abs(Number(e.duration_minutes) - Number(item.duration_minutes)) <= 2;
       if (distClose || durClose) return true;
-    } else if (item.type === 'Cycling' || item.type === 'Swimming') {
+    } else if (item.type === 'Cycling' || item.type === 'Swimming' || item.type === 'Hiking') {
       var cDurClose =
         e.duration_minutes != null &&
         item.duration_minutes != null &&
         Math.abs(Number(e.duration_minutes) - Number(item.duration_minutes)) <= 2;
       var sDistClose =
-        item.type === 'Swimming' &&
+        (item.type === 'Swimming' || item.type === 'Hiking') &&
         e.distance_km != null &&
         item.distance_km != null &&
-        Math.abs(Number(e.distance_km) - Number(item.distance_km)) <= 0.1;
+        Math.abs(Number(e.distance_km) - Number(item.distance_km)) <= 0.15;
       if (cDurClose || sDistClose) return true;
     }
   }

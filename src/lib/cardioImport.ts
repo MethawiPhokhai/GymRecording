@@ -37,8 +37,11 @@ function dateFromTimestamp(ts: string): { date: string; day: string } {
   return getBangkokDateInfo();
 }
 
-function detectCardioType(label: string): 'Running' | 'Cycling' | 'Swimming' | null {
+function detectCardioType(label: string): 'Running' | 'Cycling' | 'Swimming' | 'Hiking' | null {
   const s = label.toLowerCase();
+  if (s.includes('hik') || s.includes('mountain')) {
+    return 'Hiking';
+  }
   if (s.includes('swim')) {
     return 'Swimming';
   }
@@ -355,17 +358,17 @@ function isDuplicateCardio(existing: WorkoutSession[], item: ImportedCardioEntry
         Math.abs(e.duration_minutes - item.duration_minutes) <= 2;
       return distClose || durClose;
     }
-    if (item.type === 'Cycling' || item.type === 'Swimming') {
+    if (item.type === 'Cycling' || item.type === 'Swimming' || item.type === 'Hiking') {
       const durClose =
         e.duration_minutes != null &&
         item.duration_minutes != null &&
         Math.abs(e.duration_minutes - item.duration_minutes) <= 2;
-      const swimDistClose =
-        item.type === 'Swimming' &&
+      const distClose =
+        (item.type === 'Swimming' || item.type === 'Hiking') &&
         e.distance_km != null &&
         item.distance_km != null &&
-        Math.abs(e.distance_km - item.distance_km) <= 0.1;
-      return durClose || swimDistClose;
+        Math.abs(e.distance_km - item.distance_km) <= 0.15;
+      return durClose || distClose;
     }
     return false;
   });

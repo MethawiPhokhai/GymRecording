@@ -64,6 +64,7 @@ export const TYPE_COLORS: Record<string, string> = {
   Running: '#4ff7a0',
   Cycling: '#33c3f0',
   Swimming: '#38bdf8',
+  Hiking: '#a3e635',
   'Hip Flexor': '#e39d4f',
   'Long Sitting': '#8f7dff',
 };
@@ -258,7 +259,8 @@ export function collectMuscleVolume(
       entry.type === 'Class' ||
       entry.type === 'Running' ||
       entry.type === 'Cycling' ||
-      entry.type === 'Swimming'
+      entry.type === 'Swimming' ||
+      entry.type === 'Hiking'
     ) {
       continue;
     }
@@ -447,7 +449,12 @@ export function resolveSession(
     return { ...entry, duration_minutes: duration };
   }
 
-  if (entry.type === 'Running' || entry.type === 'Cycling' || entry.type === 'Swimming') {
+  if (
+    entry.type === 'Running' ||
+    entry.type === 'Cycling' ||
+    entry.type === 'Swimming' ||
+    entry.type === 'Hiking'
+  ) {
     return entry;
   }
 
@@ -582,7 +589,8 @@ export function collectProgress(
       entry.type === 'Class' ||
       entry.type === 'Running' ||
       entry.type === 'Cycling' ||
-      entry.type === 'Swimming'
+      entry.type === 'Swimming' ||
+      entry.type === 'Hiking'
     ) {
       continue;
     }
@@ -686,7 +694,12 @@ export function mergeLoggedSessions(
   }));
 
   for (const item of incoming) {
-    if (item.type === 'Running' || item.type === 'Cycling' || item.type === 'Swimming') {
+    if (
+      item.type === 'Running' ||
+      item.type === 'Cycling' ||
+      item.type === 'Swimming' ||
+      item.type === 'Hiking'
+    ) {
       const baseSlug = `${item.date}-${slugify(item.type)}-web`;
       let id = baseSlug;
       let n = 2;

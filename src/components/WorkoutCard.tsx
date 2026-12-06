@@ -18,7 +18,12 @@ function Badge({ label }: { label: string }) {
 }
 
 export function WorkoutCard({ entry, unit }: { entry: WorkoutSession; unit: WeightUnit }) {
-  if (entry.type === 'Running' || entry.type === 'Cycling' || entry.type === 'Swimming') {
+  if (
+    entry.type === 'Running' ||
+    entry.type === 'Cycling' ||
+    entry.type === 'Swimming' ||
+    entry.type === 'Hiking'
+  ) {
     const parts: string[] = [];
     if (entry.duration_minutes) {
       const totalMin = Math.round(entry.duration_minutes);
